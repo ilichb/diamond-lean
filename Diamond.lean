@@ -1,4 +1,3 @@
-module
 import Diamond.ReputationBounds
 import Diamond.SlashConservation
 import Diamond.CollusionPenalty

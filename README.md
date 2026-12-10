@@ -25,7 +25,7 @@ lake build
 
 **Verified 2026-12-10:** Lean `4.37.0-rc2`, Mathlib `4ff82958b7858075a295783dd7afde928a214438`,
 `lake build` completed successfully (18,415 jobs), and `./scripts/check.sh` reported
-`OK: lake build clean; no sorry`.
+`OK: lake build clean; no sorry; axioms restricted to propext/Classical.choice/Quot.sound`.
 
 The skeleton does not include a `sorry`. If `lean-toolchain` and Mathlib disagree, let
 `lake update` choose the toolchain required by the Mathlib revision; do not add `sorry`.
