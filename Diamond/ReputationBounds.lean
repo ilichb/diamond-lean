@@ -36,4 +36,14 @@ theorem hybridScore_bounded (w : Weights) {pos rep : ℝ}
     0 ≤ hybridScore w pos rep ∧ hybridScore w pos rep ≤ 1 :=
   ⟨hybridScore_nonneg w hpos0 hrep0, hybridScore_le_one w hpos1 hrep1⟩
 
+noncomputable def exampleWeights : Weights where
+  pos := 1 / 2
+  rep := 1 / 2
+  pos_nonneg := by norm_num
+  rep_nonneg := by norm_num
+  sum_eq_one := by norm_num
+
+example : hybridScore exampleWeights (1 / 2) (1 / 2) = 1 / 2 := by
+  norm_num [hybridScore, exampleWeights]
+
 end Diamond

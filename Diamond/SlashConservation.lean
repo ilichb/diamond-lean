@@ -18,4 +18,7 @@ theorem afterSlash_le (balance slash : ℕ) :
   unfold afterSlash
   exact Nat.sub_le balance slash
 
+example : afterSlash 10 3 + 3 = 10 := by
+  norm_num [afterSlash]
+
 end Diamond

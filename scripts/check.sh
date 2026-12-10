@@ -7,20 +7,34 @@ if grep -RIn --include='*.lean' --exclude-dir=.lake --exclude-dir=lake-packages 
   exit 1
 fi
 
-AXIOMS_LOG="$(mktemp)"
-trap 'rm -f "$AXIOMS_LOG"' EXIT
-lake env lean scripts/Axioms.lean > "$AXIOMS_LOG"
+THEOREMS="$(grep -rhoE '^(public )?theorem [A-Za-z0-9_.]+' Diamond/*.lean | sed -E 's/^(public )?theorem //' | sort -u)"
+COUNT="$(printf '%s\n' "$THEOREMS" | sed '/^$/d' | wc -l)"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+{
+  echo 'import Diamond'
+  for t in $THEOREMS; do echo "#print axioms Diamond.$t"; done
+} > "$TMP/Axioms.lean"
+lake env lean "$TMP/Axioms.lean" > "$TMP/axioms.out"
 
-if grep -q 'sorryAx' "$AXIOMS_LOG"; then
-  echo "FAIL: sorryAx in theorem dependencies" >&2
-  cat "$AXIOMS_LOG" >&2
+for t in $THEOREMS; do
+  if ! grep -q "'Diamond.$t'" "$TMP/axioms.out"; then
+    echo "FAIL: no #print axioms output for Diamond.$t" >&2
+    cat "$TMP/axioms.out" >&2
+    exit 1
+  fi
+done
+
+if grep -q 'sorryAx\|Lean.ofReduceBool\|implemented_by' "$TMP/axioms.out"; then
+  echo "FAIL: forbidden axiom in theorem dependencies" >&2
+  cat "$TMP/axioms.out" >&2
   exit 1
 fi
 
-if grep -E 'depends on axioms:' "$AXIOMS_LOG" | grep -vE '\[propext, Classical\.choice, Quot\.sound\]'; then
+if grep -E 'depends on axioms:' "$TMP/axioms.out" | grep -vE '\[((propext|Classical\.choice|Quot\.sound)(, )?)+\]'; then
   echo "FAIL: unexpected axiom outside propext/Classical.choice/Quot.sound" >&2
-  cat "$AXIOMS_LOG" >&2
+  cat "$TMP/axioms.out" >&2
   exit 1
 fi
 
-echo "OK: lake build clean; no sorry; axioms restricted to propext/Classical.choice/Quot.sound"
+echo "OK: lake build clean; no sorry; $COUNT theorems checked; allowed axioms only"
