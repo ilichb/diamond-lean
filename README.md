@@ -12,6 +12,11 @@ circuit, or the contracts, and it makes no audit claim.
 | `Diamond/SlashConservation.lean` | pool accounting | slash + remainder reconstructs the balance; no negative `Nat` |
 | `Diamond/CollusionPenalty.lean` | toy penalty | effective reward decreases above a threshold; **not** the spectral test |
 
+## Proof inventory and review protocol
+
+See [`PORTFOLIO.md`](PORTFOLIO.md) for the seven theorems, the axiom policy, and the
+protocol used to review generated Lean code.
+
 ## Build
 
 ```bash
